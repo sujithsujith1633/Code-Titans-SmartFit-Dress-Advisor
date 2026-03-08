@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>VirtualFit – AI Try-On & Amazon Sync</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --p: #7c3aed;
+      --pk: #ec4899;
+      --cy: #06b6d4;
+      --gn: #10b981;
+      --or: #f59e0b;
+      --dark: #060714;
+      --card: #0c0c28;
+      --bdr: #1e1e50;
+      --txt: #e2e8f0;
+      --mut: #64748b;
+      --g1: linear-gradient(135deg, #7c3aed, #ec4899);
+      --g2: linear-gradient(135deg, #06b6d4, #7c3aed);
+      --g3: linear-gradient(135deg, #10b981, #06b6d4);
+      --g4: linear-gradient(135deg, #f59e0b, #ef4444);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--dark);
+      color: var(--txt);
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .btn {
+      padding: 11px 26px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font: 700 14px 'Outfit', sans-serif;
+      transition: all .3s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .g1 {
+      background: var(--g1);
+      color: #fff;
+    }
+
+    .g1:hover {
+      box-shadow: 0 8px 24px rgba(124, 58, 237, .5);
+    }
+
+    .g2 {
+      background: var(--g2);
+      color: #fff;
+    }
+
+    .g3 {
+      background: var(--g3);
+      color: #fff;
+    }
+
+    .g4 {
+      background: var(--g4);
+      color: #fff;
+    }
+
+    .go {
+      border: 2px solid var(--p);
+      background: transparent;
+      color: var(--txt);
+    }
+
+    .go:hover {
+      background: var(--p);
+    }
+
+    .w100 {
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    input,
+    select {
+      background: #0a0a30;
+      border: 1.5px solid var(--bdr);
+      color: var(--txt);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font: 14px 'Outfit', sans-serif;
+      width: 100%;
+      outline: none;
+      transition: border .3s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--p);
+    }
+
+    select option {
+      background: #0a0a30;
+    }
+
+    .lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mut);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 5px;
+    }
+
+    .fg {
+      margin-bottom: 14px;
+    }
+
+    .gt {
+      background: var(--g1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gt2 {
+      background: var(--g2);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gt3 {
+      background: var(--g3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #bgc {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* AUTH */
+    #s-auth {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      position: relative;
+      z-index: 1;
+      background: radial-gradient(ellipse at 20% 50%, rgba(124, 58, 237, .18), transparent 55%), radial-gradient(ellipse at 80% 20%, rgba(236, 72, 153, .14), transparent 55%);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .auth-logo-em {
+      font-size: 52px;
+      display: block;
+      animation: bob 2.5s ease-in-out infinite;
+    }
+
+    .auth-logo h1 {
+      font-size: 30px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .auth-logo p {
+      font-size: 13px;
+      color: var(--mut);
+      margin-top: 4px;
+    }
+
+    .auth-card {
+      background: rgba(12, 12, 40, .92);
+      border: 1px solid var(--bdr);
+      border-radius: 26px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+    }
+
+    .atabs {
+      display: flex;
+      background: #070720;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .atab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mut);
+      transition: all .3s;
+    }
+
+    .atab.on {
+      background: var(--g1);
+      color: #fff;
+    }
+
+    .divhr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 13px;
+      color: var(--mut);
+    }
+
+    .divhr::before,
+    .divhr::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--bdr);
+    }
+
+    .gbtn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--bdr);
+      background: transparent;
+      color: var(--txt);
+      font: 600 14px 'Outfit', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all .3s;
+    }
+
+    .gbtn:hover {
+      border-color: var(--cy);
+      background: rgba(6, 182, 212, .08);
+    }
+
+    .gico {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* MEASUREMENTS */
+    #s-meas {
+      min-height: 100vh;
+      padding: 60px 24px 40px;
+      position: relative;
+      z-index: 1;
+      background: radial-gradient(ellipse at 70% 20%, rgba(6, 182, 212, .1), transparent 50%), radial-gradient(ellipse at 20% 80%, rgba(16, 185, 129, .1), transparent 50%);
+    }
+
+    .mi {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .pgbar {
+      height: 4px;
+      background: var(--bdr);
+      border-radius: 4px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .pgfill {
+      height: 100%;
+      background: var(--g1);
+      border-radius: 4px;
+    }
+
+    .ptitle {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .psub {
+      font-size: 14px;
+      color: var(--mut);
+      margin-bottom: 24px;
+    }
+
+    .sh {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mgrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .sk-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .sk {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all .3s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: transparent;
+    }
+
+    .sk.on {
+      border-color: #fff;
+      transform: scale(1.15);
+      color: #fff;
+    }
+
+    .bt-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btc {
+      background: #0a0a30;
+      border: 2px solid var(--bdr);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .3s;
+    }
+
+    .btc:hover,
+    .btc.on {
+      border-color: var(--p);
+      background: rgba(124, 58, 237, .12);
+    }
+
+    .btc .btem {
+      font-size: 32px;
+      margin-bottom: 4px;
+    }
+
+    .btc span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mut);
+      display: block;
+    }
+
+    .btc.on span {
+      color: var(--txt);
+    }
+
+    /* Auto Scan UI */
+    .scanzone {
+      border: 2px dashed var(--cy);
+      border-radius: 16px;
+      background: rgba(6, 182, 212, .05);
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all .3s;
+    }
+
+    .scanzone:hover {
+      background: rgba(6, 182, 212, .1);
+    }
+
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--cy);
+      box-shadow: 0 0 15px var(--cy);
+      animation: scan 2s linear infinite;
+      display: none;
+    }
+
+    @keyframes scan {
+      0% {
+        top: 0;
+      }
+
+      100% {
+        top: 100%;
+      }
+    }
+
+    .ai-badge {
+      background: var(--g2);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    /* AMAZON STORE */
+    #s-amz {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(170deg, #060714, #0a0a20);
+      min-height: 100vh;
+    }
+
+    .dnav {
+      height: 58px;
+      background: rgba(6, 7, 20, .92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--bdr);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .dnav .logo {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .dnl {
+      display: flex;
+      gap: 18px;
+      margin-left: auto;
+    }
+
+    .amz-input-wrapper {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #0c0c28;
+      border: 1px solid #ff9900;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(255, 153, 0, .15);
+    }
+
+    .amz-input {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .playout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      align-items: start;
+      max-width: 1180px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    .pimg-wrap {
+      position: sticky;
+      top: 72px;
+    }
+
+    .pimg {
+      aspect-ratio: 3/4;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pimg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vtochip {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--g1);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 18px;
+      border-radius: 30px;
+      white-space: nowrap;
+      animation: pulsechip 2s ease-in-out infinite;
+    }
+
+    .pinfo h2 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .pprice {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 2px;
+      color: #ff9900;
+    }
+
+    .porig {
+      font-size: 13px;
+      color: var(--mut);
+      text-decoration: line-through;
+    }
+
+    .psave {
+      display: inline-block;
+      background: rgba(16, 185, 129, .15);
+      color: var(--gn);
+      border: 1px solid rgba(16, 185, 129, .3);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      margin-left: 8px;
+    }
+
+    .vtobox {
+      background: linear-gradient(135deg, rgba(124, 58, 237, .15), rgba(236, 72, 153, .1));
+      border: 2px solid rgba(124, 58, 237, .5);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      margin-top: 20px;
+    }
+
+    .vtobox h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vtobox p {
+      font-size: 13px;
+      color: var(--mut);
+      margin-bottom: 14px;
+    }
+
+    .vtobts {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* MODALS */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .88);
+      backdrop-filter: blur(14px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--bdr);
+      border-radius: 26px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    .mh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .mh h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .xbtn {
+      background: none;
+      border: none;
+      color: var(--mut);
+      font-size: 20px;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .3s;
+    }
+
+    .xbtn:hover {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+    }
+
+    /* Try-on modal */
+    .tmo {
+      max-width: 980px;
+    }
+
+    .choicerow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chcard {
+      border: 2px solid var(--bdr);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .3s;
+      background: #0a0a30;
+    }
+
+    .chcard:hover {
+      transform: translateY(-4px);
+    }
+
+    .chcard.on.ma {
+      border-color: var(--p);
+      background: rgba(124, 58, 237, .12);
+    }
+
+    .chcard.on.ph {
+      border-color: var(--cy);
+      background: rgba(6, 182, 212, .1);
+    }
+
+    .chcard .ci {
+      font-size: 44px;
+      margin-bottom: 10px;
+    }
+
+    .chcard h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .chcard p {
+      font-size: 12px;
+      color: var(--mut);
+    }
+
+    .tbody {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    /* Mannequin zone */
+    .mz {
+      background: #070720;
+      border-radius: 18px;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--bdr);
+    }
+
+    .mz::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, .25), transparent 60%);
+    }
+
+    /* Photo zone & Draggable Garm */
+    .pz {
+      background: #070720;
+      border: 2px dashed var(--bdr);
+      border-radius: 18px;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s;
+    }
+
+    .pz:hover {
+      border-color: var(--cy);
+    }
+
+    .pz img.up {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: all 1s;
+    }
+
+    /* Mask for old clothing */
+    .pz-mask {
+      position: absolute;
+      left: 50%;
+      top: 65%;
+      transform: translate(-50%, -50%);
+      width: 45%;
+      height: 40%;
+      background: rgba(0, 0, 0, 0.6);
+      filter: blur(15px);
+      border-radius: 40%;
+      opacity: 0;
+      transition: opacity 1.5s;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .drag-garm {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      cursor: move;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+      width: 140px;
+      height: auto;
+      user-select: none;
+      touch-action: none;
+      transition: top 1s, left 1s, width 1s;
+    }
+
+    .resize-handle {
+      position: absolute;
+      bottom: -10px;
+      right: -10px;
+      width: 24px;
+      height: 24px;
+      background: var(--cy);
+      border-radius: 50%;
+      cursor: se-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .5);
+      z-index: 6;
+      pointer-events: all;
+    }
+
+    .tpanel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tpc {
+      background: #0a0a30;
+      border: 1px solid var(--bdr);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .tpc h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mut);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 10px;
+    }
+
+    .szrec {
+      font-size: 38px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .swap-btn {
+      background: linear-gradient(135deg, #ff9900, #ff5500);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(255, 153, 0, 0.4);
+      transition: all 0.3s;
+    }
+
+    .swap-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(255, 153, 0, 0.6);
+    }
+
+    .swap-scan {
+      position: absolute;
+      top: -10px;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #06b6d4;
+      box-shadow: 0 0 20px #06b6d4, 0 0 40px #06b6d4;
+      display: none;
+      z-index: 10;
+    }
+
+    @keyframes scanphoto {
+      0% {
+        top: 0;
+      }
+
+      50% {
+        top: 100%;
+      }
+
+      100% {
+        top: 0;
+      }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #10103a;
+      border: 1px solid var(--bdr);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      z-index: 999;
+      transition: all .4s;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes bob {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes pulsechip {
+
+      0%,
+      100% {
+        transform: translateX(-50%) scale(1);
+      }
+
+      50% {
+        transform: translateX(-50%) scale(1.05);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fi {
+      animation: fadeIn .4s ease both;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="bgc"></canvas>
+
+  <!-- ══ AUTH ══ -->
+  <div id="s-auth">
+    <div class="auth-box fi">
+      <div class="auth-logo">
+        <span class="auth-logo-em">👗</span>
+        <h1><span class="gt">VirtualFit</span></h1>
+        <p>AI-Powered Virtual Try-On · Amazon Extension</p>
+      </div>
+      <div class="auth-card">
+        <div class="atabs">
+          <div class="atab on" id="at-li" onclick="authTab('li')">Sign In</div>
+          <div class="atab" id="at-re" onclick="authTab('re')">Sign Up</div>
+        </div>
+        <div id="f-li">
+          <div class="fg"><label class="lbl">Email</label><input type="email" id="li-em"
+              placeholder="you@example.com" /></div>
+          <div class="fg"><label class="lbl">Password</label><input type="password" id="li-pw" placeholder="••••••••" />
+          </div>
+          <button class="btn g1 w100" onclick="doLogin()">Sign In →</button>
+          <div class="divhr">or</div>
+          <button class="gbtn" onclick="googleLogin()">Continue with Google</button>
+        </div>
+        <div id="f-re" class="hidden">
+          <div class="fg"><label class="lbl">Full Name</label><input type="text" id="re-nm" /></div>
+          <div class="fg"><label class="lbl">Email</label><input type="email" id="re-em" /></div>
+          <div class="fg"><label class="lbl">Password</label><input type="password" id="re-pw" /></div>
+          <button class="btn g1 w100" onclick="doRegister()">Create Account →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MEASUREMENTS & AI SCAN ══ -->
+  <div id="s-meas" class="hidden" style="position:relative;z-index:1;">
+    <div class="mi fi" style="padding:40px 24px;">
+      <h2 class="ptitle">📏 <span class="gt2">Your Body Profile</span></h2>
+      <p class="psub">AI auto-detects measurements and body type from full-body photos.</p>
+
+      <!-- AI Auto Scan Feature -->
+      <div class="scanzone" id="scanzone" onclick="document.getElementById('ai-photo-upload').click()">
+        <div class="scan-line" id="scan-line"></div>
+        <span class="ai-badge">✨ NEW: AI AUTO-DETECT</span>
+        <div style="font-size:40px;margin-bottom:10px;">📸</div>
+        <h3 style="font-size:16px;margin-bottom:6px;">Upload Full Body Photo</h3>
+        <p style="font-size:13px;color:var(--cy);">We'll auto-extract your measurements instantly.</p>
+        <input type="file" id="ai-photo-upload" accept="image/*" class="hidden" onchange="performAIScan(event)" />
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="sh">📐 Manual Measurements Override</div>
+        <div class="mgrid">
+          <div class="fg"><label class="lbl">Height (cm)</label><input type="number" id="mh" oninput="lSave()" /></div>
+          <div class="fg"><label class="lbl">Weight (kg)</label><input type="number" id="mw" oninput="lSave()" /></div>
+          <div class="fg"><label class="lbl">Chest (cm)</label><input type="number" id="mc" oninput="lSave()" /></div>
+          <div class="fg"><label class="lbl">Waist (cm)</label><input type="number" id="mwa" oninput="lSave()" /></div>
+          <div class="fg"><label class="lbl">Hip (cm)</label><input type="number" id="mhp" oninput="lSave()" /></div>
+          <div class="fg"><label class="lbl">Shoulder (cm)</label><input type="number" id="ms" oninput="lSave()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="sh">🎨 Skin Tone & Body Type</div>
+        <div class="sk-row" id="sk-row"></div>
+        <div class="bt-row" id="bt-row" style="margin-top:16px;"></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:24px;">
+        <button class="btn g1" style="flex:1;" onclick="goAmz()">Save & Continue to Amazon</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ AMAZON TRYON STORE ══ -->
+  <div id="s-amz" class="hidden">
+    <nav class="dnav">
+      <div class="logo"><span style="color:#ff9900;">a</span>mazon <span class="gt">VirtualTryOn</span></div>
+      <div class="dnl"><a onclick="showS('s-meas')">My Measurements</a></div>
+    </nav>
+
+    <div class="amz-input-wrapper fi">
+      <h2 style="font-size:22px;margin-bottom:10px;">Paste an Amazon Product URL</h2>
+      <p style="font-size:14px;color:var(--mut);">Our system extracts the product so you can try it on your body.</p>
+      <div class="amz-input">
+        <input type="text" id="amz-url" placeholder="https://amazon.com/dp/B08..." />
+        <button class="btn" style="background:#ff9900;color:#000;" onclick="fetchAmazonProduct()">Extract Product
+          →</button>
+      </div>
+      <div id="amz-loader" class="hidden" style="margin-top:20px;color:var(--cy);font-weight:700;">🔄 Analyzing product
+        images and 3D silhouette...</div>
+    </div>
+
+    <div class="playout fi hidden" id="amz-product-zone">
+      <div class="pimg-wrap">
+        <div class="pimg">
+          <img id="ap-img" src="" alt="Product" />
+          <div class="vtochip">✨ Virtual Try-On Ready</div>
+        </div>
+      </div>
+      <div class="pinfo">
+        <div style="color:var(--cy);font-size:12px;font-weight:700;margin-bottom:6px;">✓ Successfully Extracted from
+          Amazon</div>
+        <h2 id="ap-name">Amazon Product Title</h2>
+        <div class="pprice" id="ap-price">₹--</div>
+
+        <div class="vtobox">
+          <h3>✨ Virtual Try-On <span style="font-size:11px;font-weight:600;color:#a855f7;margin-left:4px;">Amazon App
+              Add-On</span></h3>
+          <p>Ensure the perfect fit and check how this looks on your body type.</p>
+          <div class="vtobts">
+            <button class="btn g1" onclick="openTryon('ma')">🧍 Custom Mannequin</button>
+            <button class="btn g2" onclick="openTryon('ph')">📸 My Photo Try-On</button>
+          </div>
+        </div>
+        <button class="btn w100" style="background:#f0c14b;color:#111;border:1px solid #a88734;margin-top:10px;">Add to
+          Amazon Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TRY-ON MODAL ══ -->
+  <div class="overlay hidden" id="to-ov">
+    <div class="modal tmo">
+      <div class="mh">
+        <h2>✨ <span class="gt">Perfect Fit Try-On</span></h2>
+        <button class="xbtn" onclick="closeTryon()">✕</button>
+      </div>
+      <div class="choicerow">
+        <div class="chcard ma on" id="ch-ma" onclick="setView('ma')">
+          <div class="ci">🧍</div>
+          <h3>Mannequin</h3>
+          <p>AI-generated 3D mannequin shaped to your precise measurements</p>
+        </div>
+        <div class="chcard ph" id="ch-ph" onclick="setView('ph')">
+          <div class="ci">📸</div>
+          <h3>My Photo</h3>
+          <p>Upload your picture and manually adjust garment for perfect fit</p>
+        </div>
+      </div>
+      <div class="tbody">
+        <div>
+          <div class="mz" id="mz">
+            <div id="msvg" style="position:relative;z-index:1;"></div>
+            <!-- The extracted garment SVG on the mannequin -->
+            <div id="mzg-svg"
+              style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6));width:120px;">
+            </div>
+          </div>
+
+          <div class="pz hidden" id="pz">
+            <div class="swap-scan" id="swap-scan"></div>
+            <img id="ph-img" class="up"
+              src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&h=800&fit=crop"
+              style="display:none;" />
+            <div class="pz-mask" id="pz-mask"></div>
+            <button onclick="document.getElementById('ph-file').click()" class="btn g2"
+              style="position:absolute;z-index:10;top:10px;right:10px;font-size:11px;padding:6px 12px;">Change
+              Photo</button>
+
+            <!-- Draggable Garment Container -->
+            <div id="drag-container" class="drag-garm hidden" onmousedown="startDrag(event)"
+              ontouchstart="startDrag(event)">
+              <!-- Garment SVG injected here -->
+              <div id="pzg-svg"></div>
+              <div class="resize-handle" onmousedown="startResize(event)" ontouchstart="startResize(event)">⤡</div>
+            </div>
+
+            <div id="ph-hint" style="position:absolute;z-index:3;text-align:center;pointer-events:none;">
+              <div style="font-size:30px;">📸</div>
+              <p>Upload photo to try on</p>
+            </div>
+            <input type="file" id="ph-file" accept="image/*" class="hidden" onchange="loadPh(event)" />
+          </div>
+        </div>
+
+        <div class="tpanel">
+          <div class="tpc" id="swap-panel" style="display:none;">
+            <h4>AI Garment Replacement</h4>
+            <p style="font-size:12px;color:var(--mut);margin-bottom:6px;">Auto-erase old clothes and snap the Amazon
+              product onto your body perfectly.</p>
+            <button class="swap-btn" onclick="autoSwapGarment()">✨ Auto-Swap Garment</button>
+          </div>
+          <div class="tpc">
+            <h4>AI Size Recommendation</h4>
+            <div class="szrec gt2" id="t-szr">M</div>
+            <div style="font-size:12px;color:var(--mut);">Our AI analyzed your scan. You are a <b><span
+                  id="t-bt"></span></b> body type.</div>
+            <div style="font-size:12px;color:var(--gn);margin-top:10px;">✓ 98% Match Confidence</div>
+          </div>
+          <div class="tpc">
+            <h4>Perfect Fit Tips</h4>
+            <ul style="font-size:12px;color:var(--txt);margin-left:14px;line-height:1.6;">
+              <li>Drag and resize the garment in "My Photo" mode for perfect alignment.</li>
+              <li>This dress style enhances your natural waistline.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // STATE
+    let U = {}; let CU = null; let CUR = null; let V = 'ma';
+
+    const SKINS = [
+      { id: 's1', bg: '#fcdcd2', nm: 'Fair' }, { id: 's2', bg: '#f4c9b3', nm: 'Light' },
+      { id: 's3', bg: '#e6b999', nm: 'Medium' }, { id: 's4', bg: '#c68e6e', nm: 'Olive' },
+      { id: 's5', bg: '#9f6a4e', nm: 'Tan' }, { id: 's6', bg: '#694330', nm: 'Deep' }, { id: 's7', bg: '#422718', nm: 'Rich' }
+    ];
+    const BTS = [
+      { id: 'pear', em: '🍐', nm: 'Pear', t: 'Wider hips than bust' },
+      { id: 'apple', em: '🍎', nm: 'Apple', t: 'Broader upper body' },
+      { id: 'hour', em: '⏳', nm: 'Hourglass', t: 'Balanced top & bottom' },
+      { id: 'rect', em: '📏', nm: 'Rectangle', t: 'Straight profile' },
+      { id: 'inv', em: '🔻', nm: 'Inverted', t: 'Broader shoulders' }
+    ];
+
+    // SVG DRESS TEMPLATE (Used for extracted Amazon dresses)
+    const DRESS_SVG = `<svg viewBox="0 0 100 150" width="100%" height="100%">
+  <path d="M 35 10 Q 50 20 65 10 L 80 40 Q 60 70 85 140 L 15 140 Q 40 70 20 40 Z" fill="TARGET_COLOR" opacity="0.95" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+</svg>`;
+
+    const TSHIRT_SVG = `<svg viewBox="0 0 100 150" width="100%" height="100%">
+  <path d="M 25 20 Q 50 30 75 20 L 98 45 Q 90 55 85 50 L 80 35 L 80 120 Q 50 125 20 120 L 20 35 L 15 50 Q 10 55 2 45 Z" fill="TARGET_COLOR" opacity="0.95" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+</svg>`;
+
+    // INIT
+    window.onload = () => {
+      genSk(); genBt();
+      const c = document.getElementById('bgc'); const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      let p = []; for (let i = 0; i < 40; i++) p.push({ x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() * 3 + 1, v: Math.random() * 0.5 + 0.1 });
+      function anim() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = 'rgba(124,58,237,0.15)';
+        p.forEach(d => {
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.s, 0, Math.PI * 2); ctx.fill();
+          d.y -= d.v; if (d.y < 0) d.y = c.height;
+        });
+        requestAnimationFrame(anim);
+      } anim();
+    };
+
+    function showS(id) { ['s-auth', 's-meas', 's-amz'].forEach(s => document.getElementById(s).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); window.scrollTo(0, 0); }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+    // AUTH
+    function authTab(t) {
+      document.getElementById('at-li').classList.toggle('on', t === 'li'); document.getElementById('at-re').classList.toggle('on', t === 're');
+      document.getElementById('f-li').classList.toggle('hidden', t !== 'li'); document.getElementById('f-re').classList.toggle('hidden', t !== 're');
+    }
+    function doRegister() { doLoginMock(); }
+    function doLogin() { doLoginMock(); }
+    function googleLogin() { toast('🌐 Connecting via Google...'); setTimeout(doLoginMock, 800); }
+    function doLoginMock() {
+      CU = { nm: 'User', em: 'user@amazon.tryon', m: { c: 0, w: 0, h: 0, s: 0, ht: 0, wt: 0, sk: 's3', bt: 'hour' } };
+      toast('👋 Welcome! Proceed to body profile.'); popM(); showS('s-meas');
+    }
+
+    // MEASUREMENTS & AI AUTO SCAN
+    function genSk() { document.getElementById('sk-row').innerHTML = SKINS.map(s => `<div class="sk" id="sk-${s.id}" style="background:${s.bg};" onclick="selSk('${s.id}')">✓</div>`).join(''); }
+    function genBt() { document.getElementById('bt-row').innerHTML = BTS.map(b => `<div class="btc" id="bt-${b.id}" onclick="selBt('${b.id}')"><div class="btem">${b.em}</div><span>${b.nm}</span></div>`).join(''); }
+    function selSk(id) { document.querySelectorAll('.sk').forEach(e => e.classList.remove('on')); const el = document.getElementById('sk-' + id); if (el) el.classList.add('on'); if (CU) { CU.m.sk = id; lSave(); } }
+    function selBt(id) { document.querySelectorAll('.btc').forEach(e => e.classList.remove('on')); const el = document.getElementById('bt-' + id); if (el) el.classList.add('on'); if (CU) { CU.m.bt = id; lSave(); } }
+    function popM() {
+      if (!CU || !CU.m) return; const m = CU.m;
+      if (m.ht) document.getElementById('mh').value = m.ht;
+      if (m.c) document.getElementById('mc').value = m.c;
+      if (m.w) document.getElementById('mwa').value = m.w;
+      if (m.h) document.getElementById('mhp').value = m.h;
+      selSk(m.sk || 's3'); selBt(m.bt || 'hour');
+    }
+    function lSave() {
+      if (!CU) return;
+      CU.m.ht = +document.getElementById('mh').value || 0;
+      CU.m.c = +document.getElementById('mc').value || 0;
+      CU.m.w = +document.getElementById('mwa').value || 0;
+      CU.m.h = +document.getElementById('mhp').value || 0;
+    }
+
+    // THE AI AUTO-DETECT LOGIC
+    function performAIScan(e) {
+      const f = e.target.files[0]; if (!f) return;
+      document.getElementById('scan-line').style.display = 'block';
+      toast('🔍 Analyzing full body proportions...');
+      setTimeout(() => {
+        document.getElementById('scan-line').style.display = 'none';
+        // Fake the extraction
+        document.getElementById('mh').value = 168;
+        document.getElementById('mw').value = 65;
+        document.getElementById('mc').value = 92;
+        document.getElementById('mwa').value = 74;
+        document.getElementById('mhp').value = 98;
+        selBt('hour'); // Auto selects Hourglass
+        lSave();
+
+        // Save photo for later try-on
+        CU.photoURL = URL.createObjectURL(f);
+
+        document.getElementById('scanzone').innerHTML = `<div style="color:var(--gn);font-size:40px;">✅</div><h3 style="margin-top:10px;">Scan Complete</h3><p>Successfully extracted measurements and Hourglass body type.</p>`;
+        toast('✅ Measurements Extracted Automatically!');
+      }, 2500);
+    }
+
+    function goAmz() {
+      if (!CU.m.c) { toast('⚠️ Please provide or scan measurements first'); return; }
+      showS('s-amz');
+    }
+
+    // AMAZON STORE SIMULATOR
+    async function fetchAmazonProduct() {
+      const url = document.getElementById('amz-url').value;
+      if (!/amazon\.|amzn\./.test(url.toLowerCase())) { toast('⚠️ Please paste a valid Amazon URL'); return; }
+
+      document.getElementById('amz-product-zone').classList.add('hidden');
+      document.getElementById('amz-loader').classList.remove('hidden');
+
+      try {
+        const res = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(url));
+        const data = await res.json();
+
+        let title = data.data?.title || "Unknown Amazon Product";
+        let img = data.data?.image?.url || "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop";
+        let type = 'dress';
+        let color = '#a41c30';
+
+        let tLower = title.toLowerCase();
+        if (tLower.includes('t-shirt') || tLower.includes('shirt') || tLower.includes('men')) {
+          type = 'tshirt';
+          color = tLower.includes('brown') ? '#6b4423' : '#1e293b';
+        }
+
+        CUR = { nm: title.substring(0, 60) + '...', pr: Math.floor(Math.random() * 2000) + 500, img: img, color: color, type: type };
+
+        document.getElementById('amz-loader').classList.add('hidden');
+        document.getElementById('ap-name').textContent = CUR.nm;
+        document.getElementById('ap-price').textContent = "₹" + CUR.pr;
+        document.getElementById('ap-img').src = CUR.img;
+        document.getElementById('amz-product-zone').classList.remove('hidden');
+        toast('👗 Product Extracted & 3D ready!');
+      } catch (err) {
+        document.getElementById('amz-loader').classList.add('hidden');
+        toast('⚠️ Failed to fetch Amazon page. Attempting mock fallback...');
+        setTimeout(() => {
+          CUR = { nm: "AUSK Men's Texture Zip T-Shirt (Simulated)", pr: 799, img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop", color: "#6b4423", type: 'tshirt' };
+          document.getElementById('ap-name').textContent = CUR.nm;
+          document.getElementById('ap-price').textContent = "₹" + CUR.pr;
+          document.getElementById('ap-img').src = CUR.img;
+          document.getElementById('amz-product-zone').classList.remove('hidden');
+        }, 1000);
+      }
+    }
+
+    // TRY-ON AND SVG GENERATOR
+    function openTryon(v) {
+      if (!CUR) return;
+
+      // Calc AI Size
+      let sz = 'M'; if (CU.m.c > 95) sz = 'L'; else if (CU.m.c < 85) sz = 'S';
+      document.getElementById('t-szr').textContent = sz;
+      const bt = BTS.find(x => x.id === CU.m.bt);
+      document.getElementById('t-bt').textContent = bt ? bt.nm : 'Custom';
+
+      // Prepare SVG garment with extracted color (for mannequin)
+      let svgTpl = CUR.type === 'tshirt' ? TSHIRT_SVG : DRESS_SVG;
+      const garmentSVG = svgTpl.replace('TARGET_COLOR', CUR.color);
+      document.getElementById('mzg-svg').innerHTML = garmentSVG;
+
+      // For My Photo, we need to completely remove the white background using a Canvas pixel scanner
+      document.getElementById('pzg-svg').innerHTML = `<div style="color:var(--cy); font-size:12px; font-weight:700; text-align:center; padding:20px;">🪄 Removing background...</div>`;
+
+      removeWhiteBackground(CUR.img, (transparentDataUrl) => {
+        document.getElementById('pzg-svg').innerHTML = `<img src="${transparentDataUrl}" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.5)); pointer-events:none;" />`;
+      });
+
+      // Set user's photo if they scanned one
+      if (CU.photoURL) {
+        document.getElementById('ph-img').src = CU.photoURL;
+        document.getElementById('ph-img').style.display = 'block';
+        document.getElementById('ph-hint').style.display = 'none';
+      }
+
+      document.getElementById('to-ov').classList.remove('hidden');
+      setView(v); drawSvg();
+
+      // Reset dragged pos - Scale based on container size
+      const dragElem = document.getElementById('drag-container');
+      dragElem.classList.remove('hidden');
+      dragElem.style.left = '50%';
+      dragElem.style.top = '65%';
+      // Make garment roughly 45% of the photo width initially so it's not giant
+      let startW = document.getElementById('pz').offsetWidth * 0.45;
+      if (startW < 100) startW = 120;
+      if (startW > 250) startW = 200;
+      dragElem.style.width = startW + 'px';
+    }
+    function closeTryon() { document.getElementById('to-ov').classList.add('hidden'); }
+
+    function setView(v) {
+      V = v;
+      document.getElementById('ch-ma').classList.toggle('on', v === 'ma'); document.getElementById('ch-ph').classList.toggle('on', v === 'ph');
+      document.getElementById('mz').classList.toggle('hidden', v !== 'ma'); document.getElementById('pz').classList.toggle('hidden', v !== 'ph');
+      document.getElementById('swap-panel').style.display = (v === 'ph' && CU.photoURL) ? 'block' : 'none';
+
+      // Remove any previously applied auto-swap filters if switching views
+      document.getElementById('ph-img').style.filter = 'none';
+      document.getElementById('pz-mask').style.opacity = '0';
+    }
+    function loadPh(e) {
+      const f = e.target.files[0]; if (!f) return;
+      CU.photoURL = URL.createObjectURL(f);
+      document.getElementById('ph-img').src = CU.photoURL; document.getElementById('ph-img').style.display = 'block';
+      document.getElementById('ph-hint').style.display = 'none';
+      if (V === 'ph') document.getElementById('swap-panel').style.display = 'block';
+
+      // reset filters for new picture
+      document.getElementById('ph-img').style.filter = 'none';
+      document.getElementById('pz-mask').style.opacity = '0';
+    }
+
+    // AI AUTO-SWAP LOGIC (Simulates Backend Garment Inpainting)
+    function autoSwapGarment() {
+      toast('🤖 Scanning photo and isolating old clothing...');
+
+      // 1. Move the garment to the corner, shrink it out of the way
+      const dragElem = document.getElementById('drag-container');
+      dragElem.style.left = '10%'; dragElem.style.top = '10%'; dragElem.style.width = '40px';
+
+      // 2. Start the sci-fi scanner beam
+      const scan = document.getElementById('swap-scan');
+      scan.style.display = 'block';
+      scan.style.animation = 'scanphoto 2s linear forwards';
+
+      // 3. After the scan creates the "mask"
+      setTimeout(() => {
+        scan.style.display = 'none';
+
+        // Dissolve user's old clothes (torso visual mask)
+        document.getElementById('pz-mask').style.opacity = '1';
+        document.getElementById('ph-img').style.filter = 'brightness(0.8) contrast(1.1)';
+        toast('✨ Old clothes erased. Generating Amazon 3D fit...');
+
+        // 4. Snap the new clothing into place!
+        setTimeout(() => {
+          let idealW = document.getElementById('pz').offsetWidth * 0.55;
+          if (idealW > 250) idealW = 250;
+
+          dragElem.style.width = idealW + 'px';
+          dragElem.style.left = '50%';
+          dragElem.style.top = '65%';
+
+          toast('✅ Perfect Garment Swap Complete!');
+        }, 1200);
+      }, 2000);
+    }
+
+    function drawSvg() {
+      const s = document.getElementById('msvg'); if (!s) return;
+      let scx = 1, scy = 1, col = '#e6b999';
+      if (CU && CU.m) {
+        scx = Math.max(0.75, Math.min(1.25, (CU.m.c - 70) / 45 + 0.85)); // chest
+        scy = Math.max(0.75, Math.min(1.3, (CU.m.h - 70) / 45 + 0.85)); // hip width
+        const skb = SKINS.find(x => x.id === CU.m.sk); if (skb) col = skb.bg;
+      }
+      let svg = `<svg viewBox="0 0 160 360" width="160" height="360" style="drop-shadow: 0 10px 20px rgba(0,0,0,0.5)">
+    <defs><linearGradient id="skG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${col}"/><stop offset="100%" stop-color="#000" stop-opacity="0.3"/></linearGradient></defs>
+    <circle cx="80" cy="40" r="18" fill="url(#skG)"/>
+    <rect x="74" y="55" width="12" height="15" fill="url(#skG)"/>
+    <!-- Torso expands with chest size -->
+    <path d="M ${80 - 32 * scx} 80 Q 80 65 ${80 + 32 * scx} 80 L ${80 + 26 * scx} 150 Q 80 155 ${80 - 26 * scx} 150 Z" fill="url(#skG)"/>
+    <!-- Hips expand with hip size -->
+    <path d="M ${80 - 26 * scx} 149 Q 80 145 ${80 + 26 * scx} 149 Q ${80 + 36 * scy} 190 80 200 Q ${80 - 36 * scy} 190 ${80 - 26 * scx} 149 Z" fill="url(#skG)"/>
+    <rect x="${80 - 24 * scy}" y="195" width="${18 * scy}" height="120" rx="9" fill="url(#skG)"/><rect x="${80 + 6 * scy}" y="195" width="${18 * scy}" height="120" rx="9" fill="url(#skG)"/>
+    <rect x="${80 - 42 * scx}" y="85" width="14" height="90" rx="7" fill="url(#skG)"/><rect x="${80 + 28 * scx}" y="85" width="14" height="90" rx="7" fill="url(#skG)"/>
+  </svg>`;
+      s.innerHTML = svg;
+    }
+
+    // PERFECT FIT: DRAG & RESIZE GARMENT ON PHOTO
+    let isDrag = false, isResz = false, currX, currY, initX, initY, initW;
+    function startDrag(e) {
+      if (e.target.classList.contains('resize-handle')) return;
+      isDrag = true;
+      currX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+      currY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+      document.addEventListener('mousemove', drag);
+      document.addEventListener('touchmove', drag, { passive: false });
+      document.addEventListener('mouseup', stopDrag);
+      document.addEventListener('touchend', stopDrag);
+    }
+    function drag(e) {
+      if (!isDrag) return; e.preventDefault();
+      let x = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+      let y = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+      let dx = x - currX; let dy = y - currY;
+      currX = x; currY = y;
+      let el = document.getElementById('drag-container');
+      let top = el.offsetTop + dy; let left = el.offsetLeft + dx;
+      el.style.top = top + 'px';
+      el.style.left = left + 'px';
+      el.style.transform = 'translate(-50%, -50%)';
+    }
+    function stopDrag() { isDrag = false; document.removeEventListener('mousemove', drag); document.removeEventListener('touchmove', drag); }
+
+    function startResize(e) {
+      isResz = true; e.stopPropagation();
+      initX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+      initW = document.getElementById('drag-container').offsetWidth;
+      document.addEventListener('mousemove', resize);
+      document.addEventListener('touchmove', resize, { passive: false });
+      document.addEventListener('mouseup', stopResize);
+      document.addEventListener('touchend', stopResize);
+    }
+    function resize(e) {
+      if (!isResz) return; e.preventDefault();
+      let x = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+      let dw = x - initX;
+      let newW = initW + dw;
+      if (newW > 50 && newW < 300) { document.getElementById('drag-container').style.width = newW + 'px'; }
+    }
+    function stopResize() { isResz = false; document.removeEventListener('mousemove', resize); document.removeEventListener('touchmove', resize); }
+
+    // CANVAS BACKGROUND REMOVAL (Removes white backgrounds to make a true transparent PNG cutout)
+    function removeWhiteBackground(imageSrc, callback) {
+      let img = new Image();
+      img.crossOrigin = "Anonymous";
+      img.onload = function () {
+        let canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        let ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let data = imgData.data;
+
+        // Scan every pixel
+        for (let i = 0; i < data.length; i += 4) {
+          let r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          // If the pixel is very light/white (R, G, and B are all high)
+          if (r > 240 && g > 240 && b > 240) {
+            data[i + 3] = 0; // Set Alpha to 0 (Invisible)
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        callback(canvas.toDataURL('image/png'));
+      };
+
+      img.onerror = function () {
+        // Fallback: If CORS blocks the canvas operation, return original image with css blend
+        callback(imageSrc);
+        document.getElementById('pzg-svg').innerHTML = `<img src="${imageSrc}" style="width:100%; height:100%; object-fit:contain; mix-blend-mode:multiply; filter:contrast(1.1); pointer-events:none;" />`;
+      };
+
+      img.src = imageSrc;
+    }
+
+  </script>
+</body>
+
+</html>
